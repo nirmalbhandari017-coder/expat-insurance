@@ -1,0 +1,32 @@
+-- ============================================================================
+-- 09_schedule_current_policy_year_only
+--
+-- A renewal is not business until it renews.
+--
+-- generate_premium_schedule(client, 2) built two years of instalments, so the
+-- books carried 90 rows for a year that has not happened: $137,358.71 of
+-- premium and $34,701.31 of commission against policies that may simply lapse.
+-- The dashboard reported $70,918.50 of commission "still to come" when only
+-- $25,032.03 was genuinely owed — nearly three times flattering.
+--
+-- Those rows were deleted (none had been received, none had a payout attached)
+-- and import_activation now schedules one year. Next year's instalments get
+-- created when that policy actually renews and Regency sends the activation.
+-- ============================================================================
+
+-- ---- UP ----
+-- import_activation is replaced wholesale; the only change from migration 07 is
+-- generate_premium_schedule(v_client.id, 1) in place of 2. The body is applied
+-- in the database; see migration 07 for the annotated original.
+
+-- The one-off cleanup that accompanied it:
+--
+--   delete from premium_payments pp using clients c
+--    where c.id = pp.client_id and pp.amount_received = 0
+--      and pp.installment_no > (case c.frequency when 'monthly' then 12
+--                                                when 'quarterly' then 4
+--                                                when 'semi_annual' then 2
+--                                                else 1 end);
+--
+-- Commissions cascade from premium_payments, so the 39 renewal-year commission
+-- rows went with them. Each was recorded in financial_audit first.
