@@ -34,7 +34,26 @@ const ACTIVATION_SUBJECT = 'Health Plan Has Been Activated';
  * ------------------------------------------------------------------ */
 function dailyCheck() {
   const result = saveRegencyAttachments();
-  const synced = syncActivationsToCrm(60);
+
+  // A sync failure must not take the report down with it. Supabase pauses
+  // free projects after a week idle; the push then threw, dailyCheck died
+  // before sendReport_, and the digest simply stopped arriving. Twenty days
+  // and eight activations went by before anyone noticed — the silence was
+  // the only symptom.
+  let synced;
+  try {
+    synced = syncActivationsToCrm(60);
+  } catch (e) {
+    synced = {
+      pushed: 0, unreadable: 0, misconfigured: true,
+      problems: ['CRM sync FAILED: ' + e.message
+                 + ' — documents are still being filed to Drive, but nothing is'
+                 + ' reaching the CRM. If the Supabase project is paused, restore'
+                 + ' it and run syncNow to catch up.'],
+    };
+    Logger.log('CRM sync failed: %s', e.message);
+  }
+
   const activations = findRecentActivations(1);
   sendReport_(result, activations, synced);
 }
