@@ -493,13 +493,22 @@ function isoDate_(s) {
     Session.getScriptTimeZone(), 'yyyy-MM-dd');
 }
 
-/** "Annually" → "annual", matching the pay_frequency enum. */
+/**
+ * "Annually" → "annual", matching the pay_frequency enum.
+ *
+ * Matched anywhere in the string, not just at the start: Regency writes
+ * half-yearly as "Half-yearly", which an `indexOf(...) === 0` test on "semi"
+ * missed entirely — Yopie Irawan's certificate parsed with no frequency at
+ * all. Half is checked before year, or "Half-yearly" resolves to annual.
+ */
 function frequencyCode_(s) {
-  const n = s.toLowerCase();
-  if (n.indexOf('month') === 0) return 'monthly';
-  if (n.indexOf('quarter') === 0) return 'quarterly';
-  if (n.indexOf('semi') === 0) return 'semi_annual';
-  if (n.indexOf('annual') === 0 || n.indexOf('year') === 0) return 'annual';
+  const n = String(s || '').toLowerCase();
+  if (n.indexOf('month') !== -1) return 'monthly';
+  if (n.indexOf('quarter') !== -1) return 'quarterly';
+  if (n.indexOf('semi') !== -1 || n.indexOf('half') !== -1 || n.indexOf('bi-annual') !== -1) {
+    return 'semi_annual';
+  }
+  if (n.indexOf('annual') !== -1 || n.indexOf('year') !== -1) return 'annual';
   return null;
 }
 
