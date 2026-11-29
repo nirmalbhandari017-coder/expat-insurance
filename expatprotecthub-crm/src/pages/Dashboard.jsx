@@ -160,9 +160,21 @@ export default function Dashboard() {
     const commissionReceived = commissions
       .filter((c) => c.status === 'received')
       .reduce((t, c) => t + (convert(Number(c.received_amount) || 0, c.currency || 'USD', display, rate) || 0), 0)
-    const commissionOutstanding = commissions
-      .filter((c) => c.status !== 'received')
-      .reduce((t, c) => t + (convert(Number(c.expected_amount) || 0, c.currency || 'USD', display, rate) || 0), 0)
+    /**
+     * Commission splits three ways, and conflating the last two flatters the
+     * pipeline badly: $70,918 of "still to come" was really $25,032 owed plus
+     * $45,886 of 2027 renewals and future instalments that only exist if those
+     * policies keep paying.
+     */
+    const banked = new Set(live.filter((s) => Number(s.amount_received) > 0).map((s) => s.id))
+    const unreceived = commissions.filter((c) => c.status !== 'received')
+    const sumComm = (rows) => rows.reduce(
+      (t, c) => t + (convert(Number(c.expected_amount) || 0, c.currency || 'USD', display, rate) || 0), 0)
+
+    // Earned: the premium is in, so Regency owes this.
+    const commissionOwed = sumComm(unreceived.filter((c) => banked.has(c.premium_payment_id)))
+    // Scheduled: premium not yet received, so nothing is owed yet.
+    const commissionFuture = sumComm(unreceived.filter((c) => !banked.has(c.premium_payment_id)))
 
     // Weighted, not the mean of the rates: 29.5% on a $9,885 premium matters
     // more than 37.5% on $912, and a plain mean would hide that.
@@ -176,7 +188,7 @@ export default function Dashboard() {
       thisMonth: months[0],
       clientCount: written.length,
       totalPremiumWritten, totalCommissionWritten, annualBook,
-      premiumReceived, commissionReceived, commissionOutstanding,
+      premiumReceived, commissionReceived, commissionOwed, commissionFuture,
       avgRate,
       unpaidClients: clients.length - written.length,
     }
@@ -240,7 +252,9 @@ export default function Dashboard() {
         <div className="kpi">
           <div className="label">Commission received</div>
           <div className="value">{money(m.commissionReceived)}</div>
-          <div className="sub">{money(m.commissionOutstanding)} still to come</div>
+          <div className="sub">
+            {money(m.commissionOwed)} owed now · {money(m.commissionFuture)} on future instalments
+          </div>
         </div>
 
         <div className="kpi">
