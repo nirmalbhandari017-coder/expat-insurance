@@ -310,7 +310,7 @@ function syncActivationsToCrm(days) {
     'from:regencyforexpats.com subject:"' + ACTIVATION_SUBJECT + '" newer_than:' + (days || 60) + 'd',
     0, 50);
 
-  const rows = [];
+  let rows = [];   // reassigned below once de-duplicated
   const problems = [];
   let unreadable = 0;
 
@@ -366,6 +366,30 @@ function syncActivationsToCrm(days) {
       });
     });
   });
+
+  /**
+   * One row per policy, newest wins.
+   *
+   * Postgres refuses an upsert whose batch names the same conflict target
+   * twice — "ON CONFLICT DO UPDATE command cannot affect row a second time" —
+   * and the whole push 500s. Regency resends a certificate when it is revised,
+   * which puts a second message with the same policy number in the thread;
+   * William Mitchell's revision on 30 Nov killed every sync for six days.
+   * The newest message is kept, so a revision supersedes what it revises.
+   */
+  const byPolicy = {};
+  rows.forEach(function (r) {
+    const seen = byPolicy[r.policy_number];
+    if (!seen || String(r.email_date) >= String(seen.email_date)) {
+      byPolicy[r.policy_number] = r;
+    }
+  });
+  const deduped = Object.keys(byPolicy).map(function (k) { return byPolicy[k]; });
+  if (deduped.length !== rows.length) {
+    Logger.log('Collapsed %s row(s) to %s after de-duplicating by policy number.',
+      rows.length, deduped.length);
+  }
+  rows = deduped;
 
   if (!rows.length) {
     Logger.log('Nothing to sync.');
