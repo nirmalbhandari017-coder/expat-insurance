@@ -4887,6 +4887,60 @@
         'essential':           'Essential'
       };
 
+      // Per-plan bullet lists for the "What you get" section of the quote email.
+      // Template has 7 slots; unused slots are sent as empty strings and take no visible space.
+      const planBenefits = {
+        'essential': [
+          'US$100,000 annual coverage',
+          'Accidents and emergencies',
+          'Lifetime renewal',
+          'Optional: Evacuation and repatriation'
+        ],
+        'major-medical': [
+          'US$1,000,000 annual limit',
+          'Full inpatient hospital cover',
+          'Intensive care & surgery',
+          'Oncology covered',
+          '24/7 multilingual helpline',
+          'Lifetime renewal',
+          'Optional: Evacuation and repatriation'
+        ],
+        'standard': [
+          'US$1,000,000 annual limit',
+          'Inpatient & outpatient cover',
+          'Prescriptions and diagnostics',
+          'Oncology covered',
+          '24/7 multilingual helpline',
+          'Lifetime renewal',
+          'Optional: Evacuation and repatriation'
+        ],
+        'comprehensive': [
+          'US$1,000,000 annual limit',
+          'Full inpatient & outpatient',
+          'Dental & wellbeing included',
+          'Annual checkups and screenings',
+          'Mental health support',
+          'Lifetime renewal',
+          'Optional: Evacuation and repatriation'
+        ],
+        'fully-comprehensive': [
+          'US$2,000,000 annual limit',
+          'Full inpatient & outpatient',
+          'Routine dental included',
+          'Annual checkups and screenings',
+          'Mental health support',
+          'Lifetime renewal',
+          'Optional: Evacuation and repatriation'
+        ]
+      };
+      const selBenefits = planBenefits[highlightPlan] || planBenefits['major-medical'];
+      const benefitVars = {};
+      for (let i = 0; i < 7; i++) {
+        benefitVars['benefit_' + (i + 1)] = selBenefits[i] || '';
+        benefitVars['tick_' + (i + 1)]    = selBenefits[i] ? '&#10003;' : '';
+      }
+      benefitVars['benefits_title'] = "What's included in " + (planNames[highlightPlan] || 'your plan');
+
       // Annual base for the highlighted plan
       const planIdx = { 'major-medical':0, 'standard':1, 'comprehensive':2, 'fully-comprehensive':3, 'essential':4 };
       const selIdx  = planIdx[highlightPlan] ?? 0;
@@ -4991,6 +5045,8 @@
         tick_icon:      '<span style="color:#0FB9B1;font-weight:900;font-size:16px;">&#10003;</span>',
         covered_text:   'Covered',
         oncology_text:  'Oncology Covered',
+        // Per-plan "What you get" bullet list (benefit_1..7, tick_1..7, benefits_title)
+        ...benefitVars,
       })
       .then(function (resp) {
         console.log('[EmailJS] sent OK', resp.status, resp.text);
