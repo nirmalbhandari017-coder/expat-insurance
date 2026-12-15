@@ -63,6 +63,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js" defer></script>
   <script src="/assets/phone-nsn.js"></script>
+  <script src="/assets/essential-rates.js"></script>
   <script>document.addEventListener('DOMContentLoaded',function(){if(window.emailjs)emailjs.init('CzcVvCe6LcpkDv9Ri');});</script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -1089,9 +1090,12 @@
 
     .plan-tier-cards {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 1rem;
       margin-bottom: 3rem;
+    }
+    @media (max-width: 1080px) {
+      .plan-tier-cards { grid-template-columns: repeat(3, 1fr); }
     }
     .plan-tier-card {
       background: var(--white);
@@ -2389,11 +2393,14 @@
 
     .qr-plans {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: .6rem;
       margin-bottom: 1rem;
     }
 
+    @media (max-width: 860px) {
+      .qr-plans { grid-template-columns: repeat(3, 1fr); }
+    }
     @media (max-width: 520px) {
       .qr-plans { grid-template-columns: 1fr 1fr; }
     }
@@ -3047,6 +3054,12 @@
     <!-- Plan tier intro cards -->
     <div class="plan-tier-cards">
       <div class="plan-tier-card">
+        <div class="ptc-name">Essential</div>
+        <div class="ptc-tag">Emergency hospital cover &middot; up to age 80</div>
+        <div class="ptc-limit">US$100K annual limit</div>
+        <a href="#get-quote" class="ptc-cta">Get Quote &rarr;</a>
+      </div>
+      <div class="plan-tier-card">
         <div class="ptc-name">Major Medical</div>
         <div class="ptc-tag">Essential inpatient cover</div>
         <div class="ptc-limit">US$1M annual limit</div>
@@ -3336,7 +3349,7 @@
       </table>
     </div>
 
-    <p class="plans-fineprint">All limits are per insured person, per plan year. Area of cover is Worldwide excluding the USA &mdash; treatment in the United States is not covered. Final premiums and underwriting subject to confirmation by Regency. Speak with a specialist for the full policy wording.</p>
+    <p class="plans-fineprint">All limits are per insured person, per plan year. Area of cover is Worldwide excluding the USA &mdash; treatment in the United States is not covered. Essential is available up to age 80; Major Medical, Standard, Comprehensive and Fully Comprehensive are available up to age 70. Final premiums and underwriting subject to confirmation. Speak with a specialist for the full policy wording.</p>
 
     <div class="plans-page-cta">
       <a href="#get-quote" class="btn-submit" style="display:inline-block;text-decoration:none;padding:1rem 2.5rem;">Get Your Free Quote &rarr;</a>
@@ -3527,6 +3540,12 @@
       </div>
 
       <div class="qr-plans">
+        <div class="qr-plan" id="qr-card-essential">
+          <div class="qr-plan-name">Essential</div>
+          <div class="qr-plan-was" id="qr-ess-was">&nbsp;</div>
+          <div class="qr-plan-price" id="qr-ess">&mdash;</div>
+          <div class="qr-plan-period qr-period">per year</div>
+        </div>
         <div class="qr-plan" id="qr-card-major-medical">
           <div class="qr-plan-name">Major Medical</div>
           <div class="qr-plan-was" id="qr-mm-was">&nbsp;</div>
@@ -4445,7 +4464,7 @@
       input.id = 'age-' + (i + 1);
       input.placeholder = 'e.g. 34';
       input.min = '0';
-      input.max = '70';
+      input.max = '80';
       input.required = true;
       input.setAttribute('inputmode', 'numeric');
       input.setAttribute('pattern', '[0-9]*');
@@ -4641,7 +4660,7 @@
     const fmt     = v => '$' + Math.ceil(v * multiplier / divisor * DISCOUNT_MULT).toLocaleString('en-US');
     const fmtWas  = v => '$' + Math.ceil(v * multiplier / divisor).toLocaleString('en-US');
 
-    ['mm','std','comp','full'].forEach((k, i) => {
+    ['mm','std','comp','full','ess'].forEach((k, i) => {
       const priceEl = document.getElementById('qr-' + k);
       const wasEl   = document.getElementById('qr-' + k + '-was');
       if (priceEl) priceEl.textContent = fmt(currentRates[i]);
@@ -4692,13 +4711,18 @@
 
   // Sum per-age annual rates across all people in the group.
   // agesArr: array of numeric age strings, area: 1|2|3
-  // Returns [mm, std, comp, full] annual totals.
+  // Returns [mm, std, comp, full, essential] annual totals.
+  // mm/std/comp/full cap at age 70 (above that, those plans aren't available).
+  // Essential is available 0-80 from EPQ_ESS; if not loaded, totals[4] stays 0.
   function sumRatesForAges(agesArr, area) {
-    const totals = [0, 0, 0, 0];
+    const totals = [0, 0, 0, 0, 0];
+    const essAvailable = typeof window.EPQ_ESS !== 'undefined';
     agesArr.forEach(a => {
-      const idx = Math.min(Math.max(parseInt(a, 10) || 0, 0), 70);
+      const parsed = parseInt(a, 10) || 0;
+      const idx = Math.min(Math.max(parsed, 0), 70);
       const row = PREMIUMS[area][idx];
       for (let i = 0; i < 4; i++) totals[i] += row[i];
+      if (essAvailable) totals[4] += window.EPQ_ESS.rateFor(area, parsed);
     });
     return totals;
   }
@@ -4730,7 +4754,9 @@
     document.getElementById('quote-form-wrapper').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  function planFromCoverage(covs) {
+  function planFromCoverage(covs, ages) {
+    // If anyone in the group is 71+, only Essential is available.
+    if (ages && ages.some(a => parseInt(a, 10) > 70)) return 'essential';
     const hasIn  = covs.includes('inpatient');
     const hasOut = covs.includes('outpatient');
     const hasDen = covs.includes('dental');
@@ -4784,8 +4810,8 @@
       alert('Please fill in all required fields, including the age for each person and the expected start date.');
       return;
     }
-    if (ages.some(v => parseInt(v, 10) > 70)) {
-      alert('Sorry, we are unable to provide coverage for anyone aged 71 or older. Please adjust the ages so that everyone is 70 or younger.');
+    if (ages.some(v => parseInt(v, 10) > 80)) {
+      alert('Sorry, we are unable to provide coverage for anyone aged 81 or older. Please adjust the ages so that everyone is 80 or younger.');
       return;
     }
 
@@ -4839,7 +4865,7 @@
       body:    body.toString()
     })
     .then(() => {
-      const highlightPlan = planFromCoverage(covs);
+      const highlightPlan = planFromCoverage(covs, ages);
       // Push a history entry so browser Back from the results page returns to step 2
       history.pushState({ expatStep: 'results' }, '', location.href);
       showQuoteResults(ages, dest, highlightPlan, freq, numPeople);
@@ -4857,11 +4883,12 @@
         'major-medical':       'Major Medical',
         'standard':            'Standard',
         'comprehensive':       'Comprehensive',
-        'fully-comprehensive': 'Fully Comprehensive'
+        'fully-comprehensive': 'Fully Comprehensive',
+        'essential':           'Essential'
       };
 
       // Annual base for the highlighted plan
-      const planIdx = { 'major-medical':0, 'standard':1, 'comprehensive':2, 'fully-comprehensive':3 };
+      const planIdx = { 'major-medical':0, 'standard':1, 'comprehensive':2, 'fully-comprehensive':3, 'essential':4 };
       const selIdx  = planIdx[highlightPlan] ?? 0;
       const periodPrice     = fmt(rates[selIdx]);                              // per chosen frequency (discounted)
       const periodPriceWas  = fmtWas(rates[selIdx]);                           // per chosen frequency (rate-card)
@@ -4906,27 +4933,34 @@
         price_full:     fmt(rates[3]),
         price_comp_was: fmtWas(rates[2]),
         price_full_was: fmtWas(rates[3]),
+        price_ess:      fmt(rates[4]),
+        price_ess_was:  fmtWas(rates[4]),
         style_mm:       highlightPlan === 'major-medical'       ? HL : NM,
         style_std:      highlightPlan === 'standard'            ? HL : NM,
         style_comp:     highlightPlan === 'comprehensive'       ? HL : NM,
         style_full:     highlightPlan === 'fully-comprehensive' ? HL : NM,
+        style_ess:      highlightPlan === 'essential'           ? HL : NM,
         color_mm:       highlightPlan === 'major-medical'       ? HLC : NMC,
         color_std:      highlightPlan === 'standard'            ? HLC : NMC,
         color_comp:     highlightPlan === 'comprehensive'       ? HLC : NMC,
         color_full:     highlightPlan === 'fully-comprehensive' ? HLC : NMC,
+        color_ess:      highlightPlan === 'essential'           ? HLC : NMC,
         bg_mm:          highlightPlan === 'major-medical'       ? HLBG : NMBG,
         bg_std:         highlightPlan === 'standard'            ? HLBG : NMBG,
         bg_comp:        highlightPlan === 'comprehensive'       ? HLBG : NMBG,
         bg_full:        highlightPlan === 'fully-comprehensive' ? HLBG : NMBG,
+        bg_ess:         highlightPlan === 'essential'           ? HLBG : NMBG,
         hdr_mm:         highlightPlan === 'major-medical'       ? HLHDR : NMHDR,
         hdr_std:        highlightPlan === 'standard'            ? HLHDR : NMHDR,
         hdr_comp:       highlightPlan === 'comprehensive'       ? HLHDR : NMHDR,
         hdr_full:       highlightPlan === 'fully-comprehensive' ? HLHDR : NMHDR,
+        hdr_ess:        highlightPlan === 'essential'           ? HLHDR : NMHDR,
         // "★ YOUR CHOICE" badge — non-empty only for the plan the customer picked
         badge_mm:       highlightPlan === 'major-medical'       ? '&#9733; YOUR CHOICE' : '&nbsp;',
         badge_std:      highlightPlan === 'standard'            ? '&#9733; YOUR CHOICE' : '&nbsp;',
         badge_comp:     highlightPlan === 'comprehensive'       ? '&#9733; YOUR CHOICE' : '&nbsp;',
         badge_full:     highlightPlan === 'fully-comprehensive' ? '&#9733; YOUR CHOICE' : '&nbsp;',
+        badge_ess:      highlightPlan === 'essential'           ? '&#9733; YOUR CHOICE' : '&nbsp;',
         // Selected plan summary — per-period payment + total annual cost incl. surcharge
         period_price:       periodPrice,
         period_price_was:   periodPriceWas,
