@@ -2656,28 +2656,33 @@
     .qr-compare[data-hl]:not([data-hl="fully-comprehensive"]) tbody td.cmp-fc .cmp-yes { color: var(--sage-dark); }
     .qr-compare[data-hl]:not([data-hl="fully-comprehensive"]) tbody td.cmp-fc .cmp-val { color: var(--green); }
 
-    .qr-compare[data-hl="major-medical"]       thead th:nth-child(2),
-    .qr-compare[data-hl="standard"]            thead th:nth-child(3),
-    .qr-compare[data-hl="comprehensive"]       thead th:nth-child(4),
-    .qr-compare[data-hl="fully-comprehensive"] thead th:nth-child(5) {
+    /* Column order: 1 Feature, 2 Essential, 3 Major Medical, 4 Standard, 5 Comprehensive, 6 Fully Comp */
+    .qr-compare[data-hl="essential"]           thead th:nth-child(2),
+    .qr-compare[data-hl="major-medical"]       thead th:nth-child(3),
+    .qr-compare[data-hl="standard"]            thead th:nth-child(4),
+    .qr-compare[data-hl="comprehensive"]       thead th:nth-child(5),
+    .qr-compare[data-hl="fully-comprehensive"] thead th:nth-child(6) {
       background: var(--coral);
     }
-    .qr-compare[data-hl="major-medical"]       tbody tr:not(.cmp-section) td:nth-child(2),
-    .qr-compare[data-hl="standard"]            tbody tr:not(.cmp-section) td:nth-child(3),
-    .qr-compare[data-hl="comprehensive"]       tbody tr:not(.cmp-section) td:nth-child(4),
-    .qr-compare[data-hl="fully-comprehensive"] tbody tr:not(.cmp-section) td:nth-child(5) {
+    .qr-compare[data-hl="essential"]           tbody tr:not(.cmp-section) td:nth-child(2),
+    .qr-compare[data-hl="major-medical"]       tbody tr:not(.cmp-section) td:nth-child(3),
+    .qr-compare[data-hl="standard"]            tbody tr:not(.cmp-section) td:nth-child(4),
+    .qr-compare[data-hl="comprehensive"]       tbody tr:not(.cmp-section) td:nth-child(5),
+    .qr-compare[data-hl="fully-comprehensive"] tbody tr:not(.cmp-section) td:nth-child(6) {
       background: var(--coral-pale);
       color: var(--coral);
       font-weight: 600;
     }
-    .qr-compare[data-hl="major-medical"]       tbody tr:not(.cmp-section) td:nth-child(2) .cmp-yes,
-    .qr-compare[data-hl="standard"]            tbody tr:not(.cmp-section) td:nth-child(3) .cmp-yes,
-    .qr-compare[data-hl="comprehensive"]       tbody tr:not(.cmp-section) td:nth-child(4) .cmp-yes,
-    .qr-compare[data-hl="fully-comprehensive"] tbody tr:not(.cmp-section) td:nth-child(5) .cmp-yes,
-    .qr-compare[data-hl="major-medical"]       tbody tr:not(.cmp-section) td:nth-child(2) .cmp-val,
-    .qr-compare[data-hl="standard"]            tbody tr:not(.cmp-section) td:nth-child(3) .cmp-val,
-    .qr-compare[data-hl="comprehensive"]       tbody tr:not(.cmp-section) td:nth-child(4) .cmp-val,
-    .qr-compare[data-hl="fully-comprehensive"] tbody tr:not(.cmp-section) td:nth-child(5) .cmp-val {
+    .qr-compare[data-hl="essential"]           tbody tr:not(.cmp-section) td:nth-child(2) .cmp-yes,
+    .qr-compare[data-hl="major-medical"]       tbody tr:not(.cmp-section) td:nth-child(3) .cmp-yes,
+    .qr-compare[data-hl="standard"]            tbody tr:not(.cmp-section) td:nth-child(4) .cmp-yes,
+    .qr-compare[data-hl="comprehensive"]       tbody tr:not(.cmp-section) td:nth-child(5) .cmp-yes,
+    .qr-compare[data-hl="fully-comprehensive"] tbody tr:not(.cmp-section) td:nth-child(6) .cmp-yes,
+    .qr-compare[data-hl="essential"]           tbody tr:not(.cmp-section) td:nth-child(2) .cmp-val,
+    .qr-compare[data-hl="major-medical"]       tbody tr:not(.cmp-section) td:nth-child(3) .cmp-val,
+    .qr-compare[data-hl="standard"]            tbody tr:not(.cmp-section) td:nth-child(4) .cmp-val,
+    .qr-compare[data-hl="comprehensive"]       tbody tr:not(.cmp-section) td:nth-child(5) .cmp-val,
+    .qr-compare[data-hl="fully-comprehensive"] tbody tr:not(.cmp-section) td:nth-child(6) .cmp-val {
       color: var(--coral);
     }
 
@@ -3576,6 +3581,7 @@
           <thead>
             <tr>
               <th>Feature</th>
+              <th>Essential</th>
               <th>Major Medical</th>
               <th>Standard</th>
               <th>Comprehensive</th>
@@ -3583,9 +3589,10 @@
             </tr>
           </thead>
           <tbody>
-            <tr class="cmp-section"><td colspan="5">Inpatient Cover</td></tr>
+            <tr class="cmp-section"><td colspan="6">Inpatient Cover</td></tr>
             <tr>
               <td>Annual Plan Limit</td>
+              <td><span class="cmp-val">US$100,000</span></td>
               <td><span class="cmp-val">US$1,000,000</span></td>
               <td><span class="cmp-val">US$1,000,000</span></td>
               <td><span class="cmp-val">US$1,000,000</span></td>
@@ -3593,6 +3600,7 @@
             </tr>
             <tr>
               <td>Room &amp; Board</td>
+              <td><span class="cmp-yes">&check;</span> <span style="font-size:.72rem;color:var(--warm-gray);">emergency</span></td>
               <td><span class="cmp-yes">&check;</span></td>
               <td><span class="cmp-yes">&check;</span></td>
               <td><span class="cmp-yes">&check;</span></td>
@@ -3600,6 +3608,7 @@
             </tr>
             <tr>
               <td>Intensive Care (ICU)</td>
+              <td><span class="cmp-yes">&check;</span> <span style="font-size:.72rem;color:var(--warm-gray);">emergency</span></td>
               <td><span class="cmp-yes">&check;</span></td>
               <td><span class="cmp-yes">&check;</span></td>
               <td><span class="cmp-yes">&check;</span></td>
@@ -3607,6 +3616,7 @@
             </tr>
             <tr>
               <td>Theatre / X-rays / Lab Tests</td>
+              <td><span class="cmp-yes">&check;</span> <span style="font-size:.72rem;color:var(--warm-gray);">emergency</span></td>
               <td><span class="cmp-yes">&check;</span></td>
               <td><span class="cmp-yes">&check;</span></td>
               <td><span class="cmp-yes">&check;</span></td>
@@ -3614,6 +3624,7 @@
             </tr>
             <tr>
               <td>Oncology Cover</td>
+              <td><span class="cmp-no">&mdash;</span></td>
               <td><span class="cmp-yes">&check;</span></td>
               <td><span class="cmp-yes">&check;</span></td>
               <td><span class="cmp-yes">&check;</span></td>
@@ -3621,6 +3632,7 @@
             </tr>
             <tr>
               <td>Surgeon's Fees</td>
+              <td><span class="cmp-yes">&check;</span> <span style="font-size:.72rem;color:var(--warm-gray);">emergency</span></td>
               <td><span class="cmp-yes">&check;</span></td>
               <td><span class="cmp-yes">&check;</span></td>
               <td><span class="cmp-yes">&check;</span></td>
@@ -3631,11 +3643,13 @@
               <td><span class="cmp-yes">&check;</span></td>
               <td><span class="cmp-yes">&check;</span></td>
               <td><span class="cmp-yes">&check;</span></td>
+              <td><span class="cmp-yes">&check;</span></td>
               <td class="cmp-fc"><span class="cmp-yes">&check;</span></td>
             </tr>
-            <tr class="cmp-section"><td colspan="5">Outpatient Cover</td></tr>
+            <tr class="cmp-section"><td colspan="6">Outpatient Cover</td></tr>
             <tr>
               <td>Outpatient Treatment</td>
+              <td><span class="cmp-no">&mdash;</span></td>
               <td><span class="cmp-no">&mdash;</span></td>
               <td><span class="cmp-yes">&check;</span></td>
               <td><span class="cmp-yes">&check;</span></td>
@@ -3645,12 +3659,14 @@
               <td>Parental Accommodation</td>
               <td><span class="cmp-no">&mdash;</span></td>
               <td><span class="cmp-no">&mdash;</span></td>
+              <td><span class="cmp-no">&mdash;</span></td>
               <td><span class="cmp-yes">&check;</span></td>
               <td class="cmp-fc"><span class="cmp-yes">&check;</span></td>
             </tr>
-            <tr class="cmp-section"><td colspan="5">Dental &amp; Wellbeing</td></tr>
+            <tr class="cmp-section"><td colspan="6">Dental &amp; Wellbeing</td></tr>
             <tr>
               <td>Dental Cover</td>
+              <td><span class="cmp-no">&mdash;</span></td>
               <td><span class="cmp-no">&mdash;</span></td>
               <td><span class="cmp-no">&mdash;</span></td>
               <td><span class="cmp-yes">&check;</span></td>
@@ -3658,6 +3674,7 @@
             </tr>
             <tr>
               <td>Fitness &amp; Nutrition</td>
+              <td><span class="cmp-no">&mdash;</span></td>
               <td><span class="cmp-yes">&check;</span></td>
               <td><span class="cmp-yes">&check;</span></td>
               <td><span class="cmp-yes">&check;</span></td>
@@ -3667,19 +3684,22 @@
               <td>Chronic Condition Benefit</td>
               <td><span class="cmp-no">&mdash;</span></td>
               <td><span class="cmp-no">&mdash;</span></td>
+              <td><span class="cmp-no">&mdash;</span></td>
               <td><span class="cmp-yes">&check;</span></td>
               <td class="cmp-fc"><span class="cmp-yes">&check;</span></td>
             </tr>
             <tr>
               <td>Psychology &amp; Coaching</td>
+              <td><span class="cmp-no">&mdash;</span></td>
               <td><span class="cmp-yes">&check;</span></td>
               <td><span class="cmp-yes">&check;</span></td>
               <td><span class="cmp-yes">&check;</span></td>
               <td class="cmp-fc"><span class="cmp-yes">&check;</span></td>
             </tr>
-            <tr class="cmp-section"><td colspan="5">Additional Benefits</td></tr>
+            <tr class="cmp-section"><td colspan="6">Additional Benefits</td></tr>
             <tr>
               <td>Terrorism Cover</td>
+              <td><span class="cmp-no">&mdash;</span></td>
               <td><span class="cmp-yes">&check;</span></td>
               <td><span class="cmp-yes">&check;</span></td>
               <td><span class="cmp-yes">&check;</span></td>
@@ -3690,14 +3710,24 @@
               <td><span class="cmp-yes">&check;</span></td>
               <td><span class="cmp-yes">&check;</span></td>
               <td><span class="cmp-yes">&check;</span></td>
+              <td><span class="cmp-yes">&check;</span></td>
               <td class="cmp-fc"><span class="cmp-yes">&check;</span></td>
             </tr>
             <tr>
               <td>Death Benefit</td>
+              <td><span class="cmp-no">&mdash;</span></td>
               <td><span class="cmp-val">US$10,000</span></td>
               <td><span class="cmp-val">US$10,000</span></td>
               <td><span class="cmp-val">US$10,000</span></td>
               <td class="cmp-fc"><span class="cmp-val">US$10,000</span></td>
+            </tr>
+            <tr>
+              <td>Age Range</td>
+              <td><span class="cmp-val" style="font-size:.78rem;">Up to 80</span></td>
+              <td><span class="cmp-val" style="font-size:.78rem;">Up to 70</span></td>
+              <td><span class="cmp-val" style="font-size:.78rem;">Up to 70</span></td>
+              <td><span class="cmp-val" style="font-size:.78rem;">Up to 70</span></td>
+              <td class="cmp-fc"><span class="cmp-val" style="font-size:.78rem;">Up to 70</span></td>
             </tr>
           </tbody>
         </table>
