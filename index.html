@@ -4896,6 +4896,10 @@
       const annualTotalWas  = fmtAnnWas(rates[selIdx]);                        // 12 × monthly (rate-card,   incl. surcharge)
       const surchargeLabel  = {annual:'no surcharge', semiannual:'incl. 8% surcharge', quarterly:'incl. 12% surcharge', monthly:'incl. 16% surcharge'}[freq] || '';
 
+      // Senior-only mode: when anyone on the quote is over 70, only Essential is available.
+      const anyOver70 = ages.some(a => parseInt(a, 10) > 70);
+      const HIDE      = 'display:none;mso-hide:all;';
+
       const HL    = 'background:#E6F7F6;border:2px solid #0FB9B1;';
       const NM    = 'background:#FDF8F4;border:1.5px solid #E5DDD3;';
       const HLC   = '#0FB9B1';
@@ -4925,16 +4929,27 @@
         frequency:      freqLabel,
         period:         period,
         start_date:     startDate,
-        price_mm:       fmt(rates[0]),
-        price_std:      fmt(rates[1]),
-        price_mm_was:   fmtWas(rates[0]),
-        price_std_was:  fmtWas(rates[1]),
-        price_comp:     fmt(rates[2]),
-        price_full:     fmt(rates[3]),
-        price_comp_was: fmtWas(rates[2]),
-        price_full_was: fmtWas(rates[3]),
+        // Per-plan prices — when anyone is over 70 the other 4 plans aren't on offer, show "n/a".
+        price_mm:       anyOver70 ? 'n/a' : fmt(rates[0]),
+        price_std:      anyOver70 ? 'n/a' : fmt(rates[1]),
+        price_comp:     anyOver70 ? 'n/a' : fmt(rates[2]),
+        price_full:     anyOver70 ? 'n/a' : fmt(rates[3]),
         price_ess:      fmt(rates[4]),
+        price_mm_was:   anyOver70 ? '' : fmtWas(rates[0]),
+        price_std_was:  anyOver70 ? '' : fmtWas(rates[1]),
+        price_comp_was: anyOver70 ? '' : fmtWas(rates[2]),
+        price_full_was: anyOver70 ? '' : fmtWas(rates[3]),
         price_ess_was:  fmtWas(rates[4]),
+        // Senior-only visibility flags (used by the email template to hide the non-Essential rows
+        // and show a senior notice banner near the top).
+        hide_mm:        anyOver70 ? HIDE : '',
+        hide_std:       anyOver70 ? HIDE : '',
+        hide_comp:      anyOver70 ? HIDE : '',
+        hide_full:      anyOver70 ? HIDE : '',
+        hide_ess:       '',
+        note_style:     anyOver70 ? '' : HIDE,
+        note_text:      anyOver70 ? 'Someone on this quote is over 70, so Essential is the plan we can offer. It covers applicants up to age 80.' : '',
+        compare_style:  anyOver70 ? HIDE : '',
         style_mm:       highlightPlan === 'major-medical'       ? HL : NM,
         style_std:      highlightPlan === 'standard'            ? HL : NM,
         style_comp:     highlightPlan === 'comprehensive'       ? HL : NM,
